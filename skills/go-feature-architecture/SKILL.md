@@ -82,6 +82,15 @@ func PrimaxOperacion(input *C.char) *C.char {
 
 El ejemplo muestra el formato directo. No agregues funciones auxiliares sin `//export` al paquete/carpeta de exports; si hace falta un helper compartido, ubícalo fuera.
 
+## Pruebas ejecutables de exports DLL
+
+- En productos con DLL C-shared, usa la carpeta raíz `test/` para programas manuales que prueban las funciones exportables. Cada export que se vaya a probar tiene un archivo ejecutable propio, nombrado por la operación, con un comando `go run` documentado.
+- El programa carga la DLL generada directamente desde `build/` y llama al símbolo C exportado con su firma y contrato reales. No sustituye esa llamada por una función Go de `internal/` ni usa una DLL instalada en otra ruta.
+- Deja las variables necesarias al inicio del mismo archivo para que el desarrollador las edite: ruta de DLL derivada del proyecto, entradas y opciones de la operación. Usa valores de ejemplo para credenciales; nunca versiones credenciales reales.
+- Mide con reloj monotónico el tiempo alrededor de la llamada exportada y muestra duración, resultado y error. Si la operación consulta un procedimiento almacenado o servicio externo, distingue ese tiempo total observado de la duración interna, que solo se puede afirmar con instrumentación específica.
+- Para exports con búfer, respeta propiedad de memoria, NUL y longitud requerida; para operaciones asíncronas, mide por separado inicio y tiempo hasta estado terminal mediante las funciones de consulta y liberación. Evita imprimir tokens, contraseñas o secretos completos en resultados y logs.
+- Estas pruebas son manuales y requieren la DLL ya compilada. No ejecutan una consulta real ni cambian credenciales o permisos externos sin autorización del usuario.
+
 ## Al completar
 
 - Cambia solo lo necesario para cumplir la funcionalidad acordada.
